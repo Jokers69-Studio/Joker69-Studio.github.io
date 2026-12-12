@@ -10,8 +10,28 @@ export async function POST(request: NextRequest) {
       format = 'jpeg', 
       maxWidth, 
       maxHeight,
-      projectRoot = process.cwd() 
+      projectRoot
     } = body;
+
+    const { realpath } = await import('fs/promises');
+    const safeBaseDir = await realpath(process.cwd());
+    const requestedProjectRoot = typeof projectRoot === 'string' ? projectRoot : '.';
+    let projectRootResolved: string;
+    try {
+      projectRootResolved = await realpath(path.resolve(safeBaseDir, requestedProjectRoot));
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid projectRoot. Path does not exist or is inaccessible.' },
+        { status: 400 }
+      );
+    }
+    const projectRootRelative = path.relative(safeBaseDir, projectRootResolved);
+    if (projectRootRelative.startsWith('..') || path.isAbsolute(projectRootRelative)) {
+      return NextResponse.json(
+        { error: 'Invalid projectRoot. Path must be inside the current working directory.' },
+        { status: 400 }
+      );
+    }
 
     // Validate inputs
     if (quality < 1 || quality > 100) {
@@ -37,7 +57,7 @@ export async function POST(request: NextRequest) {
     });
 
     // Run optimization
-    const results = await optimizer.optimizeAllImages(projectRoot);
+    const results = await optimizer.optimizeAllImages(projectRootResolved);
 
     // Generate report
     const report = optimizer.generateReport(results);
@@ -85,10 +105,20 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const projectRoot = searchParams.get('projectRoot') || process.cwd();
+    const safeBaseDir = path.resolve(process.cwd());
+    const requestedProjectRoot = searchParams.get('projectRoot') || '.';
+    const projectRootResolved = path.resolve(safeBaseDir, requestedProjectRoot);
+    const projectRootRelative = path.relative(safeBaseDir, projectRootResolved);
+
+    if (projectRootRelative.startsWith('..') || path.isAbsolute(projectRootRelative)) {
+      return NextResponse.json(
+        { error: 'Invalid projectRoot. Path must be inside the current working directory.' },
+        { status: 400 }
+      );
+    }
 
     // Just detect images without optimizing
-    const images = await imageOptimizer.detectImages(projectRoot);
+    const images = await imageOptimizer.detectImages(projectRootResolved);
 
     return NextResponse.json({
       success: true,
