@@ -45,3 +45,9 @@ patterns so `pnpm dev`, `pnpm lint`, `pnpm type-check`, and `pnpm build` stay gr
   `useRouter().push()` in event handlers.
 - Avoid `setState` directly inside `useEffect`. Derive the value during render,
   use `useSyncExternalStore`, or use an event handler.
+
+## API security
+
+- Never build filesystem paths from request data (body fields, query params, headers).
+  `/api/optimize-images` always uses `realpath(process.cwd())`; if a subdirectory is
+  ever needed, use a fixed allowlist instead of raw user input.
