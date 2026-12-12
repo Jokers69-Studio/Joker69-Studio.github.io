@@ -13,9 +13,18 @@ export async function POST(request: NextRequest) {
       projectRoot
     } = body;
 
-    const safeBaseDir = path.resolve(process.cwd());
+    const { realpath } = await import('fs/promises');
+    const safeBaseDir = await realpath(process.cwd());
     const requestedProjectRoot = typeof projectRoot === 'string' ? projectRoot : '.';
-    const projectRootResolved = path.resolve(safeBaseDir, requestedProjectRoot);
+    let projectRootResolved: string;
+    try {
+      projectRootResolved = await realpath(path.resolve(safeBaseDir, requestedProjectRoot));
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid projectRoot. Path does not exist or is inaccessible.' },
+        { status: 400 }
+      );
+    }
     const projectRootRelative = path.relative(safeBaseDir, projectRootResolved);
     if (projectRootRelative.startsWith('..') || path.isAbsolute(projectRootRelative)) {
       return NextResponse.json(
