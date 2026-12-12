@@ -1,0 +1,47 @@
+---
+description: Next.js 16 / React 19 / tooling upgrade constraints for this app
+globs: ["**/*.{ts,tsx,mjs,json}"]
+alwaysApply: true
+---
+
+# Next.js 16 upgrade constraints
+
+This app runs Next.js 16.5 with Cache Components + Partial Prefetching. Keep these
+patterns so `pnpm dev`, `pnpm lint`, `pnpm type-check`, and `pnpm build` stay green.
+
+## Tooling
+
+- Package manager: `pnpm` 12. Run commands from this project directory.
+- TypeScript runs side-by-side per the official TS 7 migration guide:
+  - `@typescript/native` is aliased to `typescript@7.0.2` and provides the
+    `tsc` binary used by `pnpm type-check` (no JS API).
+  - `typescript` is aliased to `@typescript/typescript6` and provides the TS 6
+    API that `typescript-eslint`, `next build`, and editor tooling still import.
+  - Do not remove either alias: replacing `typescript` with TS 7 breaks ESLint,
+    and removing `@typescript/native` silently drops back to the TS 6 compiler.
+- `cacheComponents: true` requires `partialPrefetching: true` in `next.config.ts`.
+
+## Icons
+
+- `lucide-react` v1 removed brand icons (`Github`, `Linkedin`, `Twitter`, …).
+  Import brand marks from `@/components/brand-icons` (GitHubIcon, LinkedInIcon, XIcon)
+  instead of adding them back to lucide imports.
+
+## Cache Components / prerender safety
+
+- Never call `new Date()`, `Date.now()`, or `Math.random()` during render in a
+  Client Component. For the footer year, use `useSyncExternalStore` with a stable
+  snapshot and a server snapshot of `null`.
+- Any Client Component that calls `useSearchParams()` must sit under a
+  `<Suspense>` boundary. `/search` is a Server Component wrapper around the
+  client `components/search-page.tsx` for this reason.
+- Prefer Server Components; add `"use client"` only for hooks, events, or browser APIs.
+
+## Scripts and lint
+
+- Third-party scripts must use `next/script` (`<Script strategy="afterInteractive" />`),
+  not a raw `<script>` tag inside a component.
+- Do not call `window.location.href` for internal navigation; use `next/navigation`'s
+  `useRouter().push()` in event handlers.
+- Avoid `setState` directly inside `useEffect`. Derive the value during render,
+  use `useSyncExternalStore`, or use an event handler.

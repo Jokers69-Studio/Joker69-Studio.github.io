@@ -4,7 +4,6 @@ import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Github,
   Mail,
   Heart,
   ExternalLink,
@@ -13,12 +12,28 @@ import {
   Sparkles,
   ArrowRight,
 } from "lucide-react";
+import { GitHubIcon } from "@/components/brand-icons";
+
+function subscribeToYearChange(callback: () => void) {
+  // Check periodically so the year updates without a full reload.
+  const interval = setInterval(callback, 60 * 60 * 1000);
+  return () => clearInterval(interval);
+}
+
+function getCurrentYear() {
+  return new Date().getFullYear();
+}
+
+function getServerYear() {
+  return null;
+}
 
 const Footer: React.FC = () => {
-  const [currentYear, setCurrentYear] = React.useState<number | null>(null);
-  React.useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
-  }, []);
+  const currentYear = React.useSyncExternalStore(
+    subscribeToYearChange,
+    getCurrentYear,
+    getServerYear
+  );
 
   const socialLinks = [
     {
@@ -30,7 +45,7 @@ const Footer: React.FC = () => {
     {
       href: "https://github.com/thejokers69",
       label: "GitHub",
-      icon: Github,
+      icon: GitHubIcon,
       description: "View our code",
     },
   ];
@@ -60,7 +75,7 @@ const Footer: React.FC = () => {
                 🎭
               </div>
               <div>
-                <h3 className="font-bold text-xl bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent">
+                <h3 className="font-bold text-xl bg-linear-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent">
                   Jokers69 Studio
                 </h3>
                 <p className="text-sm text-muted-foreground">
@@ -184,7 +199,7 @@ const Footer: React.FC = () => {
         {/* Bottom footer */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
-            <span>© {currentYear ?? ''} Jokers69 Studio.</span>
+            <span>© {currentYear ?? ""} Jokers69 Studio.</span>
             <span className="flex items-center gap-1">
               Made with{" "}
               <Heart

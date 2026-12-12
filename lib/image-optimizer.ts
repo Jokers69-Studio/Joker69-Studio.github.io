@@ -51,7 +51,7 @@ export class ImageOptimizer {
   async detectImages(projectRoot: string = process.cwd()): Promise<string[]> {
     const images: string[] = [];
     const supportedExtensions = this.supportedExtensions;
-    const projectRootResolved = path.resolve(projectRoot);
+    const projectRootResolved = path.resolve(/*turbopackIgnore: true*/ projectRoot);
     
     async function scanDirectory(dir: string): Promise<void> {
       try {
@@ -211,7 +211,7 @@ export class ImageOptimizer {
     projectRoot: string = process.cwd(),
     outputDir?: string
   ): Promise<ImageOptimizationResult[]> {
-    const projectRootResolved = path.resolve(projectRoot);
+    const projectRootResolved = path.resolve(/*turbopackIgnore: true*/ projectRoot);
     const images = await this.detectImages(projectRootResolved);
     const results: ImageOptimizationResult[] = [];
 

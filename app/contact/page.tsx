@@ -15,17 +15,10 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { ModeToggle } from "@/components/mode-toggle";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  Send,
-  Github,
-  Linkedin,
-  Twitter,
-} from "lucide-react";
+import { Mail, Phone, MapPin, Send } from "lucide-react";
 import Link from "next/link";
 import Footer from "@/components/footer";
+import { GitHubIcon, LinkedInIcon, XIcon } from "@/components/brand-icons";
 
 export default function ContactPage() {
   return (
@@ -106,19 +99,19 @@ export default function ContactPage() {
                   <div className="flex gap-4">
                     <Button asChild variant="outline" size="sm">
                       <Link href="#" className="flex items-center gap-2">
-                        <Github className="h-4 w-4" />
+                        <GitHubIcon className="h-4 w-4" />
                         GitHub
                       </Link>
                     </Button>
                     <Button asChild variant="outline" size="sm">
                       <Link href="#" className="flex items-center gap-2">
-                        <Linkedin className="h-4 w-4" />
+                        <LinkedInIcon className="h-4 w-4" />
                         LinkedIn
                       </Link>
                     </Button>
                     <Button asChild variant="outline" size="sm">
                       <Link href="#" className="flex items-center gap-2">
-                        <Twitter className="h-4 w-4" />
+                        <XIcon className="h-4 w-4" />
                         Twitter
                       </Link>
                     </Button>

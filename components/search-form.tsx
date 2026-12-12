@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, memo } from "react";
+import { useRouter } from "next/navigation";
 import { Search, Sparkles, X, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -36,6 +37,7 @@ export const SearchForm = memo(function SearchForm({
   const [searchResults, setSearchResults] = useState<typeof searchData>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const router = useRouter();
 
   // Handle search input changes
   const handleSearchChange = useCallback(
@@ -71,11 +73,11 @@ export const SearchForm = memo(function SearchForm({
     (e: React.FormEvent) => {
       e.preventDefault();
       if (searchQuery.trim()) {
-        // Redirect to search page with query
-        window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
+        // Navigate to the search page with the query
+        router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
       }
     },
-    [searchQuery]
+    [searchQuery, router]
   );
 
   // Clear search
@@ -86,10 +88,13 @@ export const SearchForm = memo(function SearchForm({
   }, []);
 
   // Handle result click
-  const handleResultClick = useCallback((url: string) => {
-    window.location.href = url;
-    setShowResults(false);
-  }, []);
+  const handleResultClick = useCallback(
+    (url: string) => {
+      router.push(url);
+      setShowResults(false);
+    },
+    [router]
+  );
 
   // Close results when clicking outside
   useEffect(() => {

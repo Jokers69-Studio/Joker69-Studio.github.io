@@ -8,14 +8,8 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  ExternalLink,
-  Github,
-  Star,
-  GitFork,
-  Code2,
-  Sparkles,
-} from "lucide-react";
+import { ExternalLink, Star, GitFork, Code2, Sparkles } from "lucide-react";
+import { GitHubIcon } from "@/components/brand-icons";
 import { cn } from "@/lib/utils";
 
 const Projects: React.FC = () => {
@@ -205,7 +199,7 @@ const Projects: React.FC = () => {
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2"
                   >
-                    <Github className="h-4 w-4 group-hover/button:scale-110 transition-transform" />
+                    <GitHubIcon className="h-4 w-4 group-hover/button:scale-110 transition-transform" />
                     View on GitHub
                     <ExternalLink className="h-3 w-3 transition-transform group-hover/button:translate-x-1 group-hover/button:-translate-y-1" />
                   </a>
@@ -236,7 +230,7 @@ const Projects: React.FC = () => {
               rel="noopener noreferrer"
               className="flex items-center gap-2"
             >
-              <Github className="h-5 w-5" />
+              <GitHubIcon className="h-5 w-5" />
               View All Projects
               <ExternalLink className="h-4 w-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
             </a>
